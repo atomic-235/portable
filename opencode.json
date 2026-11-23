@@ -51,9 +51,11 @@
       "name": "Example Provider",
       "options": {
         "baseURL": "{env:EXAMPLE_LLM_BASE_URL}/serving-endpoints/anthropic/v1",
-        "authToken": "{env:EXAMPLE_LLM_TOKEN}",
         "timeout": 600000,
-        "setCacheKey": true
+        "setCacheKey": true,
+        "headers": {
+          "Authorization": "Bearer {env:EXAMPLE_LLM_TOKEN}"
+        }
       },
       "models": {
         "example-model": {

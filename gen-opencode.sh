@@ -33,6 +33,13 @@ jq --slurpfile lsp "$LSP" '
   | del(.mcp.ai)
   | .permission |= with_entries(select(.key | startswith("ai_venice_") | not))
   | .model = "example/example-model"
+  # Dotfiles works because the nono proxy injects a bearer token for
+  # *.azureexample.net; portable has no proxy, so send what the proxy
+  # would have sent. `authToken` alone never reached the wire.
+  | .provider["example"].options |= (
+      del(.authToken)
+      | .headers = { Authorization: "Bearer {env:EXAMPLE_LLM_TOKEN}" }
+    )
   | .lsp = $lsp[0].lsp
 ' "$SRC" >"$OUT"
 
