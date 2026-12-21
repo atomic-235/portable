@@ -75,6 +75,7 @@
           shared.homeManagerModules.bash
           shared.homeManagerModules.yazi
           shared.homeManagerModules.delta
+          shared.homeManagerModules.khal
           shared.homeManagerModules.packages
           shared.homeManagerModules.tmux
         ]
