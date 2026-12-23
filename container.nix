@@ -16,6 +16,7 @@
     diffutils
     findutils
     gnutar
+    gzip
     gnugrep
     which
     xdg-utils

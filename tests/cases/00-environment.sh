@@ -8,7 +8,7 @@ commands=(
   python3 bun go gcc tree-sitter clingo rust-analyzer rustc cargo
   basedpyright-langserver gopls nixd lua-language-server yaml-language-server
   marksman markdown-oxide vtsls svelteserver nixfmt ruff shfmt stylua prettier
-  ai-commit tmux-sessionizer with-jail nvim-ai-complete jq
+  ai-commit tmux-sessionizer with-jail nvim-ai-complete jq gzip
 )
 for cmd in "${commands[@]}"; do
   assert_cmd "$cmd"
