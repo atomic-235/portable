@@ -42,4 +42,4 @@ jobs:
           df -h /
 
       - name: Run container tests
-        run: docker run --rm --privileged --entrypoint /bin/bash localhost/portable:latest -lc '/root/portable/tests/run.sh'
+        run: docker run --rm --privileged --entrypoint /bin/bash portable:latest -lc '/root/portable/tests/run.sh'
