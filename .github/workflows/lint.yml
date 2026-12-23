@@ -16,7 +16,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31
+      - uses: cachix/install-nix-action@448cde739abec1eaf0646249e3d25bb8d9bc7702 # v31.11.2
 
       - name: Evaluate Home Manager configuration
         run: nix eval --impure --raw .#homeConfigurations.user.activationPackage.drvPath
@@ -26,11 +26,11 @@ jobs:
 
       - name: shellcheck
         run: |
-          mapfile -t files < <(find . -maxdepth 1 -name '*.sh')
+          mapfile -t files < <(find . -path ./submodules -prune -o -name '*.sh' -print)
           nix run nixpkgs#shellcheck -- -S warning "${files[@]}"
 
       - name: nixfmt
-        run: nix run nixpkgs#nixfmt -- --check flake.nix
+        run: nix run nixpkgs#nixfmt -- --check flake.nix container.nix
 
       - name: gitleaks
         run: nix run nixpkgs#gitleaks -- detect --no-git --source . --redact --config .gitleaks.toml
