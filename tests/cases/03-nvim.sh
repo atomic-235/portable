@@ -5,7 +5,7 @@ source "$TESTS_DIR/lib.sh"
 start_log="$(mktemp)"
 health_log="$(mktemp)"
 health_file="$(mktemp)"
-trap 'rm -f "$start_log" "$health_log" "$health_file"' EXIT
+trap 'rm -f "$start_log" "$health_log" "$health_file" "$health_file.filtered"' EXIT
 
 timeout 600 nvim --headless +qa </dev/null >"$start_log" 2>&1 ||
   fail "nvim headless startup failed: $(tail -30 "$start_log")"
@@ -26,8 +26,11 @@ cp "$health_file" /tmp/nvim-health.txt
 if grep -qE '(^|[[:space:]])ERROR([[:space:]]|:)|^ *- ERROR' "$health_file"; then
   fail "nvim checkhealth errors: $(grep -nE 'ERROR' "$health_file" | head -20)"
 fi
-if grep -qE '(^|[[:space:]])WARNING([[:space:]]|:)|^ *- WARNING' "$health_file"; then
-  fail "nvim checkhealth warnings: $(grep -nE 'WARNING' "$health_file" | head -20)"
+# Neovim's own release check talks to GitHub; an upstream release notice is not
+# a problem with this environment, so ignore that single warning line.
+grep -vE 'Nvim [0-9.]+ is available \(current:' "$health_file" >"$health_file.filtered"
+if grep -qE '(^|[[:space:]])WARNING([[:space:]]|:)|^ *- WARNING' "$health_file.filtered"; then
+  fail "nvim checkhealth warnings: $(grep -nE 'WARNING' "$health_file.filtered" | head -20)"
 fi
 if grep -qE 'Error|E[0-9]+:' "$health_log"; then
   fail "nvim checkhealth log has errors: $(grep -nE 'Error|E[0-9]+:' "$health_log" | head -20)"
