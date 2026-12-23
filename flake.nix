@@ -101,6 +101,8 @@
 
         ln -s ${pkgs.tzdata}/share/zoneinfo/UTC $out/etc/localtime
         echo UTC > $out/etc/timezone
+        mkdir -p $out/etc/ssl/certs
+        ln -s ${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt $out/etc/ssl/certs/ca-certificates.crt
         cat > $out/etc/passwd <<'EOF'
         root:x:0:0:root:/root:/bin/bash
         nobody:x:65534:65534:nobody:/var/empty:/bin/sh
@@ -146,9 +148,10 @@
             "LANG=C.UTF-8"
             "LC_ALL=C.UTF-8"
             "LOCALE_ARCHIVE=${pkgs.glibcLocales}/lib/locale/locale-archive"
-            "SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-certificates.crt"
-            "NIX_SSL_CERT_FILE=${pkgs.cacert}/etc/ssl/certs/ca-certificates.crt"
-            "GIT_SSL_CAINFO=${pkgs.cacert}/etc/ssl/certs/ca-certificates.crt"
+            "SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"
+            "NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt"
+            "GIT_SSL_CAINFO=/etc/ssl/certs/ca-certificates.crt"
+            "CURL_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt"
             "XDG_RUNTIME_DIR=/run/user/0"
             "TERMINFO_DIRS=${pkgs.ncurses}/share/terminfo"
             "TERM=xterm-256color"

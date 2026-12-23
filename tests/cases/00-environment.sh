@@ -26,6 +26,9 @@ files=(
   "$HOME/.config/opencode/cli.json"
   "$HOME/.config/khal/config"
   "$HOME/.config/ai/models"
+  "/etc/localtime"
+  "/etc/timezone"
+  "/etc/ssl/certs/ca-certificates.crt"
 )
 for f in "${files[@]}"; do
   assert_file "$f"

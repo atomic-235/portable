@@ -7,7 +7,7 @@ health_log="$(mktemp)"
 health_file="$(mktemp)"
 trap 'rm -f "$start_log" "$health_log" "$health_file"' EXIT
 
-timeout 600 nvim --headless +qa >"$start_log" 2>&1 ||
+timeout 600 nvim --headless +qa </dev/null >"$start_log" 2>&1 ||
   fail "nvim headless startup failed: $(tail -30 "$start_log")"
 if grep -qE 'Error|E[0-9]+:|Failed to clone|Could not load' "$start_log"; then
   fail "nvim startup log has errors: $(grep -nE 'Error|E[0-9]+:|Failed to clone|Could not load' "$start_log" | head -20)"
