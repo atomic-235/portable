@@ -42,4 +42,15 @@ jq -s -e 'any(.[]; .method == "POST"
   "$T/requests.jsonl" >/dev/null ||
   fail "ai-commit did not send the expected model request"
 
-pass "ai-commit with mock opencode e2e"
+commit_out="$(timeout 90 ai-commit --commit 2>"$T/commit.err")" ||
+  fail "ai-commit --commit failed: $(cat "$T/commit.err")"
+echo "$commit_out"
+assert_eq "$(git log -1 --pretty=%s)" "$MOCK_REPLY" "ai-commit --commit creates commit"
+assert_eq "$(git status --porcelain)" "" "ai-commit --commit leaves clean tree"
+
+if no_stage_out="$(timeout 30 ai-commit 2>&1)"; then
+  fail "ai-commit should fail when nothing is staged"
+fi
+assert_contains "$no_stage_out" "No staged changes" "ai-commit reports nothing staged"
+
+pass "ai-commit generation, --commit and no-staged-changes handling"
