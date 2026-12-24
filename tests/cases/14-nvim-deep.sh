@@ -2,17 +2,13 @@
 # shellcheck source=tests/lib.sh
 source "$TESTS_DIR/lib.sh"
 
-# Obsidian's configured vault must exist even for markdown files opened
-# elsewhere, otherwise its plugin config errors out.
-vault="$HOME/projects/personal/notes"
-mkdir -p "$vault/private/daily" "$vault/templates"
-printf '# Daily {{date}}\n\nGenerated {{time}}\n' >"$vault/templates/daily-note.md"
-printf '# Note\n\nhello\n' >"$vault/note.md"
+md_dir="$(mktemp -d)"
+printf '# Note\n\nhello\n' >"$md_dir/note.md"
 
 out="$(mktemp)"
 health_file="$(mktemp)"
 health_log="$(mktemp)"
-trap 'rm -f "$out" "$health_file" "$health_log"' EXIT
+trap 'rm -rf "$md_dir"; rm -f "$out" "$health_file" "$health_log"' EXIT
 
 env -u TMUX TERM=xterm-256color timeout 120 nvim --headless \
   -c "luafile $TESTS_DIR/nvim/deep.lua" \
@@ -31,8 +27,8 @@ grep -q '^== nvim deep summary:' "$out" ||
 
 env -u TMUX TERM=xterm-256color timeout 90 nvim --headless \
   -c 'doautocmd User VeryLazy' \
-  -c "cd $vault" \
-  -c "edit $vault/note.md" \
+  -c "cd $md_dir" \
+  -c "edit $md_dir/note.md" \
   -c 'lua require("lazy").load({plugins={"render-markdown.nvim","venv-selector.nvim","sqmeow.nvim"}}, {wait=true})' \
   -c 'checkhealth lazyvim telescope which-key vim.deprecated vim.health vim.pack vim.treesitter render-markdown venv-selector sqmeow' \
   -c "silent write! $health_file" \

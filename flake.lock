@@ -183,11 +183,11 @@
         "venice-mcp-flake": "venice-mcp-flake"
       },
       "locked": {
-        "lastModified": 1798085160,
-        "narHash": "sha256-5UypvhX+K8oHu2r7G6kU33p00i5nWDEdNbf1nswLHB8=",
+        "lastModified": 1798092019,
+        "narHash": "sha256-uXO/G85YUmj+X58kwrsBtsJz5E3hI855Gwc5eomXJOI=",
         "owner": "atomic-235",
         "repo": "shared",
-        "rev": "5f458c0ec41eb4cb135250f5d4952f74288014c1",
+        "rev": "0460ad57c20209599c00ce3b355352f87a3eb11e",
         "type": "github"
       },
       "original": {

@@ -151,7 +151,6 @@ group("plugins", function()
     "nvim-treesitter",
     "blink.cmp",
     "snacks.nvim",
-    "obsidian.nvim",
     "sqmeow.nvim",
     "nvim-dap",
     "nvim-dap-python",
@@ -163,7 +162,6 @@ group("plugins", function()
     "noice.nvim",
     "which-key.nvim",
     "telescope.nvim",
-    "fzf-lua",
     "gitsigns.nvim",
     "venv-selector.nvim",
     "bookmarks.nvim",
@@ -231,7 +229,6 @@ group("commands and modules", function()
     "iron.nvim",
     "bookmarks.nvim",
     "telescope.nvim",
-    "fzf-lua",
     "gitsigns.nvim",
     "snacks.nvim",
     "noice.nvim",
@@ -326,16 +323,6 @@ group("commands and modules", function()
     { "n", "<leader><space>" },
     { "n", "<leader>gd" },
     { "n", "<leader>gF" },
-    { "n", "<leader>on" },
-    { "n", "<leader>oo" },
-    { "n", "<leader>os" },
-    { "n", "<leader>od" },
-    { "n", "<leader>of" },
-    { "n", "<leader>oy" },
-    { "n", "<leader>ob" },
-    { "n", "<leader>ol" },
-    { "n", "<leader>ot" },
-    { "n", "<leader>op" },
     { "n", "<leader>rr" },
     { "n", "<leader>rl" },
     { "n", "<leader>du" },
@@ -550,54 +537,6 @@ group("render-markdown", function()
   eq(vim.fn.exists(":RenderMarkdown"), 2, "RenderMarkdown command registered")
   local marks = vim.api.nvim_buf_get_extmarks(0, -1, 0, -1, { details = true })
   check(#marks > 0, "render-markdown adds extmarks", "marks=" .. #marks)
-end)
-
-group("obsidian", function()
-  local vault = "/root/projects/personal/notes"
-  vim.fn.delete(vault .. "/private/daily", "rf")
-  vim.fn.mkdir(vault .. "/private/daily", "p")
-  vim.fn.mkdir(vault .. "/templates", "p")
-  vim.fn.writefile({ "# Daily {{date}}", "", "Generated {{time}}" }, vault .. "/templates/daily-note.md")
-  vim.fn.writefile({ "# Note", "", "hello" }, vault .. "/note.md")
-  vim.fn.chdir(vault)
-  local ok, err = safe_edit(vault .. "/note.md")
-  check(ok, "open markdown note in vault", not ok and tostring(err) or nil)
-  vim.wait(700)
-  check(vim.fn.exists(":Obsidian") > 0, "Obsidian command registered")
-  local req_ok, obs = pcall(require, "obsidian")
-  check(req_ok and type(obs) == "table", "obsidian module loads")
-  local client_ok, client = pcall(function()
-    return require("obsidian").get_client()
-  end)
-  check(client_ok and client ~= nil, "obsidian client initialises", not client_ok and tostring(client) or nil)
-
-  local today_ok, today_err = pcall(vim.cmd, "ObsidianToday")
-  check(today_ok, "ObsidianToday succeeds", not today_ok and tostring(today_err) or nil)
-  vim.wait(400)
-  local date = os.date("%Y-%m-%d")
-  local daily = vault .. "/private/daily/" .. date .. ".md"
-  check(vim.fn.filereadable(daily) == 1, "ObsidianToday creates daily note", daily)
-  if vim.fn.filereadable(daily) == 1 then
-    local content = table.concat(vim.fn.readfile(daily), "\n")
-    contains(content, 'id: "' .. date .. '"', "daily note has date frontmatter")
-    contains(content, "# Daily " .. date, "daily note template date substituted")
-  end
-
-  local calendar = maparg("n", "<leader>of")
-  check(calendar ~= nil and type(calendar.callback) == "function", "calendar keymap callback present")
-  if calendar and calendar.callback then
-    local wins_before = #vim.api.nvim_list_wins()
-    local cok, cerr = pcall(calendar.callback)
-    check(cok, "calendar picker opens", not cok and tostring(cerr) or nil)
-    check(#vim.api.nvim_list_wins() > wins_before, "calendar picker creates a window")
-    local wins = vim.api.nvim_list_wins()
-    if #wins > wins_before then
-      local wb = vim.api.nvim_win_get_buf(wins[#wins])
-      local lines = table.concat(vim.api.nvim_buf_get_lines(wb, 0, 4, false), "\n")
-      contains(lines, "Su Mo Tu We Th Fr Sa", "calendar picker renders a month")
-      pcall(vim.api.nvim_win_close, wins[#wins], true)
-    end
-  end
 end)
 
 group("lsp", function()
