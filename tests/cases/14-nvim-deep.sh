@@ -8,7 +8,15 @@ printf '# Note\n\nhello\n' >"$md_dir/note.md"
 out="$(mktemp)"
 health_file="$(mktemp)"
 health_log="$(mktemp)"
-trap 'rm -rf "$md_dir"; rm -f "$out" "$health_file" "$health_log"' EXIT
+prewarm_log="$(mktemp)"
+trap 'rm -rf "$md_dir"; rm -f "$out" "$health_file" "$health_log" "$prewarm_log"' EXIT
+
+# Install configured tree-sitter parsers before running the deep suite so the
+# test never loads a parser while nvim-treesitter is still copying it.
+env -u TMUX TERM=xterm-256color timeout 300 nvim --headless \
+  -c "luafile $TESTS_DIR/nvim/prewarm_parsers.lua" \
+  -c 'qa!' >"$prewarm_log" 2>&1 ||
+  fail "tree-sitter parser prewarm failed: $(tail -30 "$prewarm_log")"
 
 env -u TMUX TERM=xterm-256color timeout 120 nvim --headless \
   -c "luafile $TESTS_DIR/nvim/deep.lua" \
