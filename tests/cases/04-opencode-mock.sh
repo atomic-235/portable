@@ -11,7 +11,7 @@ export MOCK_ANTHROPIC_TOKEN=test-token
 export MOCK_ANTHROPIC_REPLY=OK
 start_mock_llm "$port" "$T/requests.jsonl"
 
-export EXAMPLE_LLM_BASE_URL="http://127.0.0.1:$port"
+export EXAMPLE_LLM_BASE_URL="http://127.0.0.1:$port/v1"
 export EXAMPLE_LLM_TOKEN="test-token"
 
 config_out="$(timeout 60 opencode debug config --standalone 2>"$T/config.err")" ||
@@ -36,7 +36,7 @@ if [[ -s "$T/run.err" ]]; then
 fi
 
 jq -s -e 'map(select(.method == "POST"
-  and (.path | endswith("/serving-endpoints/anthropic/v1/messages"))))
+  and (.path | endswith("/v1/messages"))))
   | length >= 1' "$T/requests.jsonl" >/dev/null ||
   fail "mock server did not receive the anthropic messages request"
 jq -s -e 'all(.[] | select(.method == "POST");

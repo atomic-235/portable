@@ -2,7 +2,7 @@
 # local.nix is gitignored — your changes never conflict with git pull
 #
 # This file is imported by flake.nix ONLY if it exists.
-# Use it for: work-specific configs, model names, secrets paths, custom functions
+# Use it for: local configs, model names, secrets paths, custom functions
 
 { ... }:
 
@@ -30,11 +30,10 @@
   programs.bash.initExtra = ''
     export SECRETS_DIR="$HOME/secrets"
 
-    # === Work / example opencode wrapper ===
-    # No YubiKey on servers — secrets use plain age keys
-    # Model name is private — put it here, not in public repo
-    work-opencode() {
-      command with-secrets work opencode -m "your-org/example-model" "$@"
+    # === Custom opencode wrapper ===
+    # Put private model/provider details in local.nix
+    my-opencode() {
+      command opencode -m "your-provider/your-model" "$@"
     }
 
     # === Custom aliases / functions go here ===
@@ -49,8 +48,8 @@
   # === Minuet (nvim inline completion) ===
   # minuet needs an OpenAI-compatible endpoint + key; without both it stays off.
   # home.sessionVariables = {
-  #   OPENAI_BASE_URL = "https://<host>/serving-endpoints/openai/v1";
-  #   OPENAI_API_KEY = "dapi...";
+  #   OPENAI_BASE_URL = "https://<host>/v1";
+  #   OPENAI_API_KEY = "sk-...";
   # };
 
   # === Add extra packages ===

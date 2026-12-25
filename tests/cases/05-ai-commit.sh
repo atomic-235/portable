@@ -16,7 +16,7 @@ mkdir -p "$T/bin" "$T/repo"
 printf '#!/bin/sh\nshift\nexec "$@"\n' >"$T/bin/with-nono"
 chmod +x "$T/bin/with-nono"
 export PATH="$T/bin:$PATH"
-export EXAMPLE_LLM_BASE_URL="http://127.0.0.1:$port"
+export EXAMPLE_LLM_BASE_URL="http://127.0.0.1:$port/v1"
 export EXAMPLE_LLM_TOKEN="test-token"
 
 cd "$T/repo" || fail "cannot cd to test repo"
@@ -36,7 +36,7 @@ if [[ -s "$T/err" ]]; then
 fi
 
 jq -s -e 'any(.[]; .method == "POST"
-  and (.path | endswith("/serving-endpoints/anthropic/v1/messages"))
+  and (.path | endswith("/v1/messages"))
   and .headers.authorization == "Bearer test-token"
   and .body.model == "example-model")' \
   "$T/requests.jsonl" >/dev/null ||

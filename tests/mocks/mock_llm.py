@@ -48,9 +48,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         self._record({})
         if self.path.endswith("/models"):
-            self._json(
-                200, {"data": [{"id": "example-model", "type": "model"}]}
-            )
+            self._json(200, {"data": [{"id": "example-model", "type": "model"}]})
         else:
             self._json(404, {"error": "not found"})
 
